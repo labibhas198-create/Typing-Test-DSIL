@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Test App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, textarea, button, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+
+    textarea {
+      height: 150px;
+      resize: none;
+    }
+
+    .sample-text {
+      background: #eef2ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      font-weight: bold;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      background: #ecfdf5;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    @media(max-width:600px){
+      .info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Typing Test Application</h1>
+
+  <div class="info">
+    <div>
+      <label>Candidate Name</label>
+      <input type="text" id="name" placeholder="Enter Name">
+    </div>
+
+    <div>
+      <label>Email</label>
+      <input type="email" id="email" placeholder="Enter Email">
+    </div>
+  </div>
+
+  <label>Select Language</label>
+  <select id="language" onchange="changeText()">
+    <option value="english">English</option>
+    <option value="bangla">Bangla</option>
+  </select>
+
+  <div class="sample-text" id="sampleText">
+    Data entry operators are responsible for maintaining records, preparing reports, and handling office-related computer tasks efficiently.
+  </div>
+
+  <textarea id="typingArea" placeholder="Start typing here..."></textarea>
+
+  <div class="stats">
+    <div>⏱ Time Left: <span id="time">60</span>s</div>
+    <div>⚡ WPM: <span id="wpm">0</span></div>
+    <div>🎯 Accuracy: <span id="accuracy">0</span>%</div>
+  </div>
+
+  <button onclick="startTest()">Start Test</button>
+  <button onclick="submitResult()">Submit Result</button>
+
+  <div class="result-box" id="resultBox">
+    <h3>Candidate Result</h3>
+    <p><strong>Name:</strong> <span id="rName"></span></p>
+    <p><strong>Email:</strong> <span id="rEmail"></span></p>
+    <p><strong>Language:</strong> <span id="rLang"></span></p>
+    <p><strong>Typing Speed:</strong> <span id="rWpm"></span> WPM</p>
+    <p><strong>Accuracy:</strong> <span id="rAccuracy"></span>%</p>
+  </div>
+</div>
+
+<script>
+  let timer = 60;
+  let interval;
+  let started = false;
+
+  const englishText = "Data entry operators are responsible for maintaining records, preparing reports, and handling office-related computer tasks efficiently.";
+
+  const banglaText = "ডাটা এন্ট্রি অপারেটরদের রেকর্ড সংরক্ষণ, রিপোর্ট তৈরি এবং অফিসের কম্পিউটার সংক্রান্ত কাজ দক্ষতার সাথে পরিচালনা করতে হয়।";
+
+  function changeText() {
+    const lang = document.getElementById('language').value;
+
+    if(lang === 'english') {
+      document.getElementById('sampleText').innerText = englishText;
+    } else {
+      document.getElementById('sampleText').innerText = banglaText;
+    }
+
+    resetTest();
+  }
+
+  function startTest() {
+    if(started) return;
+
+    started = true;
+    interval = setInterval(() => {
+      timer--;
+      document.getElementById('time').innerText = timer;
+
+      calculateResult();
+
+      if(timer <= 0) {
+        clearInterval(interval);
+        document.getElementById('typingArea').disabled = true;
+      }
+    }, 1000);
+  }
+
+  function calculateResult() {
+    const sample = document.getElementById('sampleText').innerText;
+    const typed = document.getElementById('typingArea').value;
+
+    let correctChars = 0;
+
+    for(let i=0; i<typed.length; i++) {
+      if(typed[i] === sample[i]) {
+        correctChars++;
+      }
+    }
+
+    const wordsTyped = typed.trim().split(/\s+/).length;
+    const wpm = Math.round(wordsTyped);
+
+    const accuracy = typed.length > 0
+      ? Math.round((correctChars / typed.length) * 100)
+      : 0;
+
+    document.getElementById('wpm').innerText = wpm;
+    document.getElementById('accuracy').innerText = accuracy;
+  }
+
+  document.getElementById('typingArea').addEventListener('input', calculateResult);
+
+  function submitResult() {
+    document.getElementById('rName').innerText = document.getElementById('name').value;
+    document.getElementById('rEmail').innerText = document.getElementById('email').value;
+    document.getElementById('rLang').innerText = document.getElementById('language').value;
+    document.getElementById('rWpm').innerText = document.getElementById('wpm').innerText;
+    document.getElementById('rAccuracy').innerText = document.getElementById('accuracy').innerText;
+
+    document.getElementById('resultBox').style.display = 'block';
+
+    const resultData = {
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      language: document.getElementById('language').value,
+      wpm: document.getElementById('wpm').innerText,
+      accuracy: document.getElementById('accuracy').innerText
+    };
+
+    console.log('Candidate Result:', resultData);
+
+    // Google Sheet Web App URL
+    const scriptURL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    fetch(scriptURL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(resultData)
+    })
+    .then(response => console.log('Result Saved'))
+    .catch(error => console.error('Error!', error.message));
+
+    alert('Result Submitted Successfully!');
+  }
+
+  function resetTest() {
+    clearInterval(interval);
+    timer = 60;
+    started = false;
+
+    document.getElementById('time').innerText = timer;
+    document.getElementById('typingArea').value = '';
+    document.getElementById('typingArea').disabled = false;
+    document.getElementById('wpm').innerText = '0';
+    document.getElementById('accuracy').innerText = '0';
+    document.getElementById('resultBox').style.display = 'none';
+  }
+</script>
+
+<!--
+GOOGLE SHEET INTEGRATION SETUP
+
+1. Open Google Sheet
+2. Extensions → Apps Script
+3. Paste this script:
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+
+  sheet.appendRow([
+    new Date(),
+    data.name,
+    data.email,
+    data.language,
+    data.wpm,
+    data.accuracy
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({result:'success'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+4. Deploy → New Deployment
+5. Select: Web App
+6. Access: Anyone
+7. Copy Web App URL
+8. Replace:
+   PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE
+
+After this, every candidate result will automatically save to your Google Sheet.
+-->
+</body>
+</html>
